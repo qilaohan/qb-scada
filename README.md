@@ -4,7 +4,7 @@
 
 **[快速开始](#快速开始) · [使用手册](docs/guide.md) · [集成指南](docs/integration.md) · [AI 生成设备](docs/ai.md) · [开发与贡献](CONTRIBUTING.md)**
 
-![中央空调冷站设计界面，左侧展开暖通空调设备库，画布展示冷却塔、冷水机组、循环泵和管线](docs/images/designer.png)
+![中央空调冷站设计界面，左侧展开暖通空调设备库，画布展示冷却塔、冷水机组、循环泵和管线](https://raw.githubusercontent.com/qilaohan/qb-scada/main/docs/images/designer.png)
 
 ## 快速开始
 
@@ -23,7 +23,7 @@ pnpm dev
 4. 按 Ctrl + S 保存，返回工作台，点击 **运行**。也可以点击 **导出**，把下载的 JSON 拖回工作台查看。
 5. 在另一台电脑上选择 **导入编辑**，继续修改这份图纸。
 
-![工作台内置冷站、给排水与换热、新风和循环供水四套模板](docs/images/workbench.png)
+![工作台内置冷站、给排水与换热、新风和循环供水四套模板](https://raw.githubusercontent.com/qilaohan/qb-scada/main/docs/images/workbench.png)
 
 ## 选用哪种入口
 
@@ -32,7 +32,7 @@ pnpm dev
 | 给设计人员提供在线工具 | `pnpm build` | 整个 `dist/` 目录 |
 | 在 Vue 3 管理系统中编辑 | `qb-scada` 和 `qb-scada/style.css` | 安装组件包 |
 | 在 Vue 3 监控页面展示 | `qb-scada/renderer` | 安装组件包，按需引入 |
-| 在 HTML、React 或其他项目中展示 | `pnpm build:sdk` | `sdk/scada.js` 与第三方声明 |
+| 在 HTML、React 或其他项目中展示 | `pnpm build:sdk` | `sdk/scada.js` 与项目及第三方许可声明 |
 | 生成可绑定点位的设备 | `qb-scada/ai` | 可选的兼容模型接口或自定义服务 |
 
 Demo 与宿主工程使用相同的设计器、图纸协议、设备绘制和联动引擎。独立渲染入口不挂载编辑界面。代码示例见 [Demo](demo/App.vue)、[Vue 接入示例](examples/vue/App.vue) 和 [原生 HTML 示例](examples/html/index.html)。
@@ -47,7 +47,7 @@ Demo 与宿主工程使用相同的设计器、图纸协议、设备绘制和联
 
 ## 在已有 Vue 3 工程中使用
 
-在 npm 发布后，可直接在 Vue 3.5 项目中安装组件库。
+在 Vue 3.5 项目中通过 npm 安装组件库。
 
 ```bash
 npm install qb-scada
@@ -95,7 +95,7 @@ import 'qb-scada/style.css'
 </script>
 ```
 
-![独立渲染器运行新风机系统](docs/images/viewer.png)
+![独立渲染器运行新风机系统](https://raw.githubusercontent.com/qilaohan/qb-scada/main/docs/images/viewer.png)
 
 ## 图纸与数据边界
 

@@ -3,6 +3,18 @@
   "version": "0.1.0",
   "description": "Vue 3 SCADA 组态设计器、动态设备图元与浏览器渲染 SDK",
   "license": "MIT",
+  "homepage": "https://github.com/qilaohan/qb-scada#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/qilaohan/qb-scada.git"
+  },
+  "bugs": {
+    "url": "https://github.com/qilaohan/qb-scada/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "type": "module",
   "keywords": [
     "scada",

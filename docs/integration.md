@@ -1,6 +1,6 @@
 # 接入 qb-scada
 
-从 [README](../README.md) 获取并安装本地 tgz。项目提供 ES 模块，需浏览器 DOM。SSR 应用请在客户端加载编辑器。
+在 Vue 3.5 项目中运行 `npm install qb-scada`。如需从源码打包安装，请参阅 [README](../README.md)。项目提供 ES 模块，需浏览器 DOM。SSR 应用请在客户端加载编辑器。
 
 | 导入路径 | 主要导出 |
 | --- | --- |

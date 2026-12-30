@@ -46,11 +46,9 @@ export default defineConfig(({ mode }) => {
       {
         name: 'qb-distribution',
         generateBundle() {
-          this.emitFile({
-            type: 'asset',
-            fileName: 'THIRD-PARTY-NOTICES.txt',
-            source: readFileSync('THIRD-PARTY-NOTICES.txt')
-          })
+          for (const fileName of ['LICENSE', 'THIRD-PARTY-NOTICES.txt']) {
+            this.emitFile({ type: 'asset', fileName, source: readFileSync(fileName) })
+          }
           if (sdk)
             this.emitFile({
               type: 'asset',
