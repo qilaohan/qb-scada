@@ -1,0 +1,12 @@
+node_modules/
+dist/
+lib/
+sdk/
+*.tgz
+*.log
+.env*
+.vscode/
+.idea/
+.DS_Store
+*.tsbuildinfo
+examples/vue/pnpm-lock.yaml

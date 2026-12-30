@@ -1,0 +1,85 @@
+{
+  "name": "qb-scada",
+  "version": "0.1.0",
+  "description": "Vue 3 SCADA 组态设计器、动态设备图元与浏览器渲染 SDK",
+  "license": "MIT",
+  "type": "module",
+  "keywords": [
+    "scada",
+    "vue",
+    "hmi",
+    "iot",
+    "canvas"
+  ],
+  "engines": {
+    "node": "^22.22.1 || >=24.11.0"
+  },
+  "files": [
+    "lib",
+    "THIRD-PARTY-NOTICES.txt",
+    "docs",
+    "examples/html",
+    "examples/vue/App.vue",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "examples/vue/README.md"
+  ],
+  "types": "./lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "import": "./lib/index.js"
+    },
+    "./renderer": {
+      "types": "./lib/types/renderer.d.ts",
+      "import": "./lib/renderer.js"
+    },
+    "./runtime": {
+      "types": "./lib/types/runtime/sdk.d.ts",
+      "import": "./lib/runtime.js"
+    },
+    "./ai": {
+      "types": "./lib/types/ai.d.ts",
+      "import": "./lib/ai.js"
+    },
+    "./studio": {
+      "types": "./lib/types/studio.d.ts",
+      "import": "./lib/studio.js"
+    },
+    "./style.css": "./lib/style.css"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "build:lib": "vite build --mode lib && pnpm types",
+    "build:sdk": "vite build --mode sdk",
+    "build:watch": "vite build --mode lib --watch",
+    "types": "vue-tsc -p tsconfig.lib.json",
+    "typecheck": "vue-tsc --noEmit",
+    "test": "node --test src/tests/*.test.mjs",
+    "check": "pnpm typecheck && pnpm test && pnpm build && pnpm build:lib && pnpm build:sdk",
+    "prepack": "pnpm build:lib"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0"
+  },
+  "dependencies": {
+    "@meta2d/core": "2.0.1"
+  },
+  "devDependencies": {
+    "@element-plus/icons-vue": "2.3.2",
+    "@types/codemirror": "^5.60.18",
+    "@types/node": "24.19.2",
+    "@vitejs/plugin-vue": "6.0.8",
+    "acorn": "8.16.0",
+    "codemirror": "^5.65.21",
+    "fflate": "0.8.3",
+    "mqtt": "5.14.1",
+    "prettier": "3.9.6",
+    "typescript": "6.0.3",
+    "vite": "8.2.1",
+    "vue": "3.5.41",
+    "vue-tsc": "3.3.9"
+  }
+}

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>QB SCADA 图纸查看器</title>
+<style>
+ body{margin:0;display:grid;height:100dvh;grid-template-rows:auto minmax(0,1fr);font:14px system-ui;color:#263e57}
+ form{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:16px;border-bottom:1px solid #dde5ed}
+ button,input{padding:6px}
+ main{min-height:0;min-width:0;background:#f4f8fc}
+</style>
+<form>
+  <input aria-label="图纸文件" type="file" accept=".json,application/json">
+  <input aria-label="导出口令" type="password" placeholder="加密图纸请输入口令" autocomplete="off">
+  <button>打开图纸</button>
+  <label><input type="checkbox">2D 平面</label>
+  <output>未选择文件时展示新风机系统</output>
+</form>
+<main></main>
+<script type="module">
+ import {render, sampleDrawing} from './scada.js'
+ const [file,password,open,flat]=document.forms[0].elements
+ const status=document.querySelector('output')
+ let view
+ document.forms[0].onsubmit=async event=>{
+   event.preventDefault()
+   open.disabled=true
+   view?.destroy()
+   view=null
+   const root=document.querySelector('main')
+   try {
+     view=await render(root,file.files[0] || sampleDrawing(),{
+       password:password.value,
+       onStatus:(n,a)=>status.textContent=n+' 个点位暂无数据，'+a+' 个越限'
+     })
+     // 以当前示例的复选框决定视图。
+     view.setFlat(flat.checked)
+   } catch(e) {
+     status.textContent=e.message
+   } finally {
+     password.value=''
+     open.disabled=false
+   }
+ }
+ flat.onchange=()=>view?.setFlat(flat.checked)
+ document.forms[0].requestSubmit()
+ addEventListener('pagehide',()=>view?.destroy())
+</script>
+</html>
