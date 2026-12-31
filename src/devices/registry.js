@@ -52,6 +52,24 @@ import supplyBlower from './ventilation/supplyBlower/index.js'
 import ductProbe from './ventilation/ductProbe/index.js'
 import airDP from './ventilation/airDP/index.js'
 import waterActuator from './ventilation/waterActuator/index.js'
+import handlingRobot from './factory/handlingRobot/index.js'
+import weldingRobot from './factory/weldingRobot/index.js'
+import palletRobot from './factory/palletRobot/index.js'
+import cncMill from './factory/cncMill/index.js'
+import laserCutter from './factory/laserCutter/index.js'
+import servoPress from './factory/servoPress/index.js'
+import screwStation from './factory/screwStation/index.js'
+import visionStation from './factory/visionStation/index.js'
+import rollerLine from './factory/rollerLine/index.js'
+import beltLine from './factory/beltLine/index.js'
+import indexTable from './factory/indexTable/index.js'
+import checkweigher from './factory/checkweigher/index.js'
+import caseSealer from './factory/caseSealer/index.js'
+import stretchWrapper from './factory/stretchWrapper/index.js'
+import agv from './factory/agv/index.js'
+import forklift from './factory/forklift/index.js'
+import stackerCrane from './factory/stackerCrane/index.js'
+import highBayRack from './factory/highBayRack/index.js'
 import wallAc from './hvac/wallAc/index.js'
 import floorAc from './hvac/floorAc/index.js'
 import columnAc from './hvac/columnAc/index.js'
@@ -211,6 +229,24 @@ export const deviceMap = {
   ductProbe,
   airDP,
   waterActuator,
+  handlingRobot,
+  weldingRobot,
+  palletRobot,
+  cncMill,
+  laserCutter,
+  servoPress,
+  screwStation,
+  visionStation,
+  rollerLine,
+  beltLine,
+  indexTable,
+  checkweigher,
+  caseSealer,
+  stretchWrapper,
+  agv,
+  forklift,
+  stackerCrane,
+  highBayRack,
   wallAc,
   floorAc,
   columnAc,

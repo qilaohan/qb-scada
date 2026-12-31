@@ -66,6 +66,10 @@ export const effects = {
   scaleColor: ['刻度颜色', 'color']
 }
 export function effectName(type, key) {
+  if (type === 'highBayRack' && key === 'value') return '已用库位'
+  if (type === 'stackerCrane' && key === 'value') return '提升高度'
+  if (type === 'checkweigher' && key === 'value') return '称重显示'
+  if (deviceMap[type]?.category === '智能制造' && key === 'spin') return '设备作业动画'
   if (airConditioners.has(type)) {
     if (key === 'modeName') return '空调模式（制冷 / 制热 / 送风 / 除湿 / 自动）'
     if (key === 'value') return type === 'precisionAc' ? '回风温度' : '设定温度'
@@ -183,6 +187,19 @@ export function simulate(p, seconds = Date.now() / 1000, settings = {}) {
       props[key] = Number(
         (f.min + (f.max - f.min) * (0.5 + 0.5 * Math.sin(t / 5 + key.length))).toFixed(f.digits)
       )
+  }
+  if (p.type === 'highBayRack') {
+    props.alarm = props.occupied === 12
+  } else if (def.category === '智能制造') {
+    // 按设备错开短暂停机，预览开关可单独接管各工位。
+    const phase = (seconds + offset * 17) % 120
+    props.alarm = settings.running === undefined && phase >= 116
+    props.running = settings.running ?? phase < 110
+    if (p.type === 'agv') props.charge = 96 - Math.floor(phase / 2)
+    if (p.type === 'stackerCrane' && !props.running) props.height = 0.5
+    if (!props.running)
+      for (const key of ['rpm', 'feed', 'rate', 'current', 'voltage', 'torque', 'force', 'vacuum'])
+        if (key in props) props[key] = 0
   }
   if (specs[p.type].process) {
     if (

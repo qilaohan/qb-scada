@@ -1,6 +1,6 @@
 {
   "name": "qb-scada",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Vue 3 SCADA 组态设计器、动态设备图元与浏览器渲染 SDK",
   "license": "MIT",
   "homepage": "https://github.com/qilaohan/qb-scada#readme",

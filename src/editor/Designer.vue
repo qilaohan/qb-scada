@@ -62,6 +62,7 @@ import {
 } from '../scene/scene'
 import { defaultId, defaultSource } from '../data/source'
 import { hydronicExample, ventilationExample } from '../scene/templates'
+import { factoryTemplates } from '../scene/factory'
 import { behavior, alarmed, hasBinding } from '../automation/behavior'
 import { upgrade, defaultLinks, makeLink, newEvent } from '../automation/automation'
 import { components } from '../devices/components.js'
@@ -1168,6 +1169,14 @@ defineExpose({ save, download })
           </button>
           <button class="layer" @click="replace(ventilationExample())">
             <WindPower />新风机系统
+          </button>
+          <button
+            v-for="item in factoryTemplates"
+            :key="item.name"
+            class="layer"
+            @click="replace(item.make())"
+          >
+            <Box />{{ item.name }}
           </button>
           <h3>本机保存记录</h3>
           <button class="layer" v-if="saved && local" @click="restore">

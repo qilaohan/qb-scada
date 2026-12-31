@@ -7,7 +7,7 @@
     "build": "vite build"
   },
   "dependencies": {
-    "qb-scada": "file:../../qb-scada-0.1.0.tgz",
+    "qb-scada": "file:../../qb-scada-0.2.0.tgz",
     "vue": "3.5.41"
   },
   "devDependencies": {

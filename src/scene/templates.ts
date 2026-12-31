@@ -15,12 +15,12 @@ const hot = '#e7894e',
   amber = '#d65a22'
 const point = (x: number, y: number) => ({ x, y })
 type End = ReturnType<typeof point> & { connectedPen?: string; connectedAnchor?: string }
-function port(node: SymbolPen, id: string): End {
+export function port(node: SymbolPen, id: string): End {
   const p = node.anchors!.find((a) => a.id === id)!
   return { x: p.x, y: p.y, connectedPen: node.id, connectedAnchor: id }
 }
 
-function drawing(name: string) {
+export function drawing(name: string) {
   const nodes: SymbolPen[] = [],
     lines: SymbolPen[] = []
   function device(
@@ -152,6 +152,7 @@ function drawing(name: string) {
       externalId: circuit ?? controller?.externalId,
       linkages: flow ? [rule] : []
     })
+    return lines[lines.length - 1]
   }
   function row(start: End, segments: SymbolPen[], end: End, color: string, reverse = false) {
     let last = start

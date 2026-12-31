@@ -16,6 +16,7 @@ import { ScadaRenderer, scene, type Scene } from '../src/renderer'
 import { createBrowserStorage, type Summary } from '../src/storage'
 import { example, waterExample } from '../src/scene/scene'
 import { hydronicExample, ventilationExample } from '../src/scene/templates'
+import { factoryTemplates } from '../src/scene/factory'
 import { unlockFile, maxFile } from '../src/scene/vault'
 import { generateUUID } from '../src/id'
 import { createOpenAIProvider, listModels, type AIConfig } from '../src/ai'
@@ -37,7 +38,13 @@ const results = computed(() =>
 )
 const activeId = ref('')
 const current = shallowRef<Scene>()
-const templates = [example, hydronicExample, ventilationExample, waterExample].map((make) => make())
+const templates = [
+  example,
+  hydronicExample,
+  ventilationExample,
+  waterExample,
+  ...factoryTemplates.map((item) => item.make)
+].map((make) => make())
 const error = ref('')
 const busy = ref(false)
 const flat = ref(false)

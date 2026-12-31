@@ -1,6 +1,6 @@
 # qb-scada
 
-**qb-scada** 是基于 Vue 3 和 TypeScript 的开源 Web SCADA 组态设计器与渲染器。拖入风机、水泵和仪表，连接管线，再把设备读数绑定到动画和告警。内置 **146 个图元、4 套可运行模板**，支持用代码或 AI 创建自定义设备。
+**qb-scada** 是基于 Vue 3 和 TypeScript 的开源 Web SCADA 组态设计器与渲染器。拖入风机、水泵、机械臂和仪表，连接管线，再把设备读数绑定到动画和告警。内置 **164 个图元、7 套可运行模板**，支持用代码或 AI 创建自定义设备。
 
 **[npm 安装](#npm-安装) · [快速开始](#快速开始) · [页面预览](#页面预览) · [使用手册](docs/guide.md) · [集成指南](docs/integration.md) · [下载最新版本](https://github.com/qilaohan/qb-scada/releases/latest)**
 
@@ -39,7 +39,7 @@ import 'qb-scada/style.css'
 从 [Releases](https://github.com/qilaohan/qb-scada/releases) 下载组件包，或在源码根目录执行 `pnpm pack`。将文件复制到 Vue 项目根目录，按实际版本替换文件名。
 
 ```bash
-npm install ./qb-scada-0.1.0.tgz
+npm install ./qb-scada-0.2.0.tgz
 ```
 
 </details>
@@ -61,9 +61,17 @@ pnpm dev
 
 ### 工作台与图纸管理
 
-从中央空调冷站、给排水与换热、新风机、循环供水四套模板开始，也可以新建空白图纸。把导出的 JSON 拖进工作台可直接查看，选择 **导入编辑** 可继续修改。
+从中央空调冷站、给排水与换热、新风机、循环供水和三套[智能制造模板](docs/guide.md#智能制造模板)开始，也可以新建空白图纸。把导出的 JSON 拖进工作台可直接查看，选择 **导入编辑** 可继续修改。
 
-![图纸工作台展示四套模板，以及查看图纸、导入编辑和新建图纸入口](docs/images/workbench.png)
+![图纸工作台的模板、查看图纸、导入编辑和新建图纸入口](docs/images/workbench.png)
+
+在 **系统组件 → 智能制造** 中可以单独拖入 18 种设备。打开「精密零件装配线」，沿 U 形工艺路线查看加工、装配、检测和入库过程。
+
+**0.2.0 新增**　[钣金焊接生产线](docs/images/factory-0.png) · [精密零件装配线](docs/images/factory-1.png) · [包装与立体仓储](docs/images/factory-2.png) · [设备图鉴](docs/images/factory-devices.png)
+
+已有项目请同步升级设计器和渲染器。图纸仍使用 `version: 1`，0.1.0 无法识别新增的设备类型。[查看 Vue 接入示例](docs/integration.md#使用智能制造模板)
+
+![精密零件装配线，显示各工位运行状态、设备读数和物料流向](docs/images/factory-1.png)
 
 ### 拖放设备与连接管线
 

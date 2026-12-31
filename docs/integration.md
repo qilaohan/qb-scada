@@ -4,12 +4,38 @@
 
 | 导入路径 | 主要导出 |
 | --- | --- |
-| `qb-scada` | ScadaDesigner、ScadaRenderer、createBrowserStorage、createBrowserLibrary、scene、四个模板工厂、lockFile、unlockFile |
+| `qb-scada` | ScadaDesigner、ScadaRenderer、createBrowserStorage、createBrowserLibrary、scene、七个模板工厂、lockFile、unlockFile |
 | `qb-scada/renderer` | ScadaRenderer、render、sampleDrawing、scene、displayScene |
 | `qb-scada/runtime` | render、sampleDrawing、RenderOptions |
 | `qb-scada/ai` | createOpenAIProvider、listModels、ScadaAIProvider |
 | `qb-scada/studio` | ComponentStudio、LibraryItem |
 | `qb-scada/style.css` | 编辑器和组件设计器样式 |
+
+## 使用智能制造模板
+
+在 Vue 项目中安装 `qb-scada@0.2.0` 或更新版本。模板从主入口 `qb-scada` 导入，每次调用都会生成独立图纸。下面的示例在组件初始化时创建一次图纸，避免重新渲染时重建所有图元。
+
+| 创建函数 | 图纸 |
+| --- | --- |
+| `fabricationExample()` | 钣金焊接生产线 |
+| `assemblyExample()` | 精密零件装配线 |
+| `warehouseExample()` | 包装与立体仓储 |
+
+```vue
+<script setup lang="ts">
+import { ScadaRenderer, assemblyExample } from 'qb-scada'
+
+const drawing = assemblyExample()
+</script>
+
+<template>
+  <div style="height: 75vh">
+    <ScadaRenderer :drawing="drawing" />
+  </div>
+</template>
+```
+
+需要编辑时，将图纸传给 `ScadaDesigner` 的 `initial`，并引入 `qb-scada/style.css`。使用新的 `drawing-id`，以免加载已有保存记录。嵌入独立 SDK 的项目也要更新 `scada.js`，旧版无法识别新设备。[查看设备点位和模拟操作](guide.md#智能制造模板)
 
 ## 保存到自己的后端
 
