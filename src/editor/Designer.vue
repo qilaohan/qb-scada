@@ -1067,7 +1067,7 @@ defineExpose({ save, download })
                   @click="add(item.type as Kind, undefined, item)"
                 >
                   <canvas
-                    :ref="(el) => el && thumbnail(el, item.type, paper.flat, item.component)"
+                    :ref="(el) => el && thumbnail(el, item.type, paper.flat, item.component, item.tint)"
                   ></canvas
                   >{{ item.name }}
                 </button>
@@ -1140,7 +1140,7 @@ defineExpose({ save, download })
           <div v-for="(item, index) in favorites" :key="item.id" class="fav">
             <button @click="placeFavorite(item)">
               <canvas
-                :ref="(el) => el && thumbnail(el, item.type, paper.flat, item.component)"
+                :ref="(el) => el && thumbnail(el, item.type, paper.flat, item.component, item.tint)"
               ></canvas
               >{{ item.name }}
             </button>

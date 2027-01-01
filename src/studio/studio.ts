@@ -3,9 +3,11 @@ import type { LibraryItem } from './library'
 import { defaultLinks, makeLink, upgrade, validateLink } from '../automation/automation'
 import { components } from '../devices/components.js'
 import { profiles } from './componentSpec.js'
-import { compile } from './design'
+import DrawingWorker from './drawing.worker.js?worker&inline'
+import { customNode, type SymbolPen } from '../scene/scene'
+import { readStudioFiles, type StudioFiles } from './files'
+export type { StudioFiles } from './files'
 
-export type StudioFiles = Record<'index' | 'draw' | 'fields', string>
 export const tabs = { index: '注册信息', draw: '绘图代码', fields: '属性联动' }
 type Profile = keyof typeof profiles
 const encode = (obj: unknown) => 'export default ' + JSON.stringify(obj, null, 2) + '\n'
@@ -80,7 +82,7 @@ export function personalFiles(item: LibraryItem): StudioFiles {
     draw:
       layers
         .map(
-          ([shape, ...args]: [string,...unknown[]]) =>
+          ([shape, ...args]: [string, ...unknown[]]) =>
             'g.' + shape + '(' + args.map((v) => JSON.stringify(v)).join(', ') + ')'
         )
         .join('\n') + '\n',
@@ -100,9 +102,9 @@ function literal(source: string) {
   return obj
 }
 export async function buildItem(files: StudioFiles, signal: AbortSignal): Promise<LibraryItem> {
+  files = readStudioFiles(files)
   let file: keyof StudioFiles = 'index'
   try {
-    if (Object.values(files).some((s) => s.length > 16000)) throw Error('每份文件上限为 16000 字符')
     const meta = literal(files.index)
     const { name, profile, width, height, tint } = meta
     if (
@@ -143,11 +145,53 @@ export async function buildItem(files: StudioFiles, signal: AbortSignal): Promis
     })
     const setup = upgrade({ type: profile, linkages })
     file = 'draw'
-    const header =
-      'g.component(' + [name, profile, width, height].map((v) => JSON.stringify(v)).join(',') + ');'
-    const pen = await compile(header + files.draw, signal)
+    const pen = await compile(files.draw, signal, {
+      name,
+      profile: profile as Profile,
+      width,
+      height
+    })
     return { ...pen, ...setup, tint, studio: { ...files } }
   } catch (e) {
     throw Error(file + '.js · ' + (e instanceof Error ? e.message : '请检查文件格式'))
   }
+}
+
+export function compile(
+  program: string,
+  signal: AbortSignal,
+  header?: { name: string; profile: Profile; width: number; height: number }
+): Promise<SymbolPen> {
+  return new Promise((resolve, reject) => {
+    signal.throwIfAborted()
+    const worker = new DrawingWorker()
+    const stop = () => {
+      clearTimeout(timer)
+      signal.removeEventListener('abort', cancel)
+      worker.terminate()
+    }
+    const cancel = () => {
+      stop()
+      reject(Error('已取消'))
+    }
+    const timer = setTimeout(() => {
+      stop()
+      reject(Error('绘图超时，请简化循环'))
+    }, 5000)
+    signal.addEventListener('abort', cancel, { once: true })
+    worker.onmessage = ({ data }) => {
+      stop()
+      try {
+        if (data.error) throw Error(data.error)
+        resolve(customNode(data.component))
+      } catch (e) {
+        reject(e)
+      }
+    }
+    worker.onerror = () => {
+      stop()
+      reject(Error('绘图解释器加载失败'))
+    }
+    worker.postMessage({ program, header })
+  })
 }

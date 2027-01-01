@@ -1,14 +1,17 @@
 <script setup lang="ts">
 import type { DesignModel } from '../ai-types'
-import type { SymbolPen } from '../scene/scene'
+import type { LibraryItem } from './library'
 import type { DesignApi } from './design'
 import { computed, ref, shallowRef, onBeforeUnmount, watchEffect } from 'vue'
 import { customNode } from '../scene/scene'
-import { designComponent, effectOf, motions, paint, referenceImage } from './design'
+import { designComponent, referenceImage } from './design'
+import { effectOf, motions, paint, renderComponent } from './preview'
+import { exportSource, download } from './exportSource'
+import { sampleFrame } from './frame'
 
 const props = defineProps<{
   generate?: DesignApi
-  insert: (node: SymbolPen) => Promise<boolean>
+  insert: (node: LibraryItem) => Promise<boolean>
 }>()
 const box = ref<HTMLDialogElement>(),
   file = ref<HTMLInputElement>(),
@@ -22,7 +25,8 @@ const models = ref<DesignModel[]>([]),
   modelId = ref<number>()
 const selected = computed(() => models.value.find((m) => m.id === modelId.value))
 const reference = shallowRef<Awaited<ReturnType<typeof referenceImage>>>()
-const preview = shallowRef<SymbolPen>()
+const preview = shallowRef<LibraryItem>()
+const sheet = ref('')
 const canvas = ref<HTMLCanvasElement>(),
   flat = ref(false),
   active = ref(true),
@@ -71,13 +75,10 @@ watchEffect((cleanup) => {
     running = active.value
   if (!opened.value || !target) return
   let timer: number | undefined
-  const update = () => paint(target, node, mode, running, (performance.now() % 3000) / 3000)
+  const frame = sampleFrame(node, running)
+  const update = () => paint(target, frame, mode, performance.now() / 1000)
   update()
-  if (
-    running &&
-    ['rotor', 'level'].includes(effectOf(node)) &&
-    !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  )
+  if (frame.motions.length && !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
     timer = window.setInterval(() => {
       if (!document.hidden) update()
     }, 50)
@@ -94,6 +95,7 @@ function clear() {
   opening++
   opened.value = false
   reference.value = preview.value = undefined
+  sheet.value = ''
   error.value = prompt.value = motion.value = review.value = ''
   flat.value = warning.value = false
   active.value = true
@@ -158,6 +160,7 @@ function create() {
     )
     if (id !== ticket) return
     preview.value = result.node
+    sheet.value = result.preview
     warning.value = !result.passed
     review.value =
       props.generate?.review === false
@@ -177,10 +180,19 @@ function load() {
   input.value = ''
   if (!picked) return
   run('导入组件', async (id) => {
-    if (picked.size > 32768) throw Error('组件文件上限为 32 KB')
-    const text = await picked.text()
+    if (picked.size > 320 * 1024) throw Error('组件文件上限为 320 KB')
+    const data = JSON.parse(await picked.text())
     if (id !== ticket) return
-    preview.value = customNode(JSON.parse(text))
+    if (data?.format) {
+      preview.value = customNode(data)
+      sheet.value = ''
+    } else {
+      controller = new AbortController()
+      const result = await renderComponent(data, controller.signal)
+      if (id !== ticket) return
+      preview.value = result.node
+      sheet.value = result.preview
+    }
     review.value = '已从本地导入'
     warning.value = false
   })
@@ -200,14 +212,14 @@ async function add() {
     if (id === ticket) status.value = ''
   }
 }
-function download() {
-  const a = document.createElement('a')
-  a.href = URL.createObjectURL(
-    new Blob([JSON.stringify(preview.value!.component, null, 2)], { type: 'application/json' })
+function exportJSON() {
+  const node = preview.value!
+  download(
+    new Blob([JSON.stringify(node.studio ?? node.component, null, 2)], {
+      type: 'application/json'
+    }),
+    node.name + '.scada-component.json'
   )
-  a.download = preview.value!.name + '.scada-component.json'
-  a.click()
-  setTimeout(() => URL.revokeObjectURL(a.href), 3000)
 }
 onBeforeUnmount(clear)
 defineExpose({ open })
@@ -270,7 +282,7 @@ defineExpose({ open })
         <p>
           {{
             selected?.vision
-              ? '参考图与预览截图将压缩后发送给所选模型。'
+              ? '参考图会发给所选模型，启用 AI 复核时还会发送双视图截图。'
               : '文本模型仅接收图片的轮廓与配色采样，按程序和检测报告复核。'
           }}请勿提供敏感资料。
         </p>
@@ -303,12 +315,20 @@ defineExpose({ open })
           {{
             review ||
             (generate
-              ? '生成后可切换视图，检查设备结构和动效。'
-              : '导入 v1 或 v2 组件文件后，可在此预览并放置。')
+              ? 'AI 将生成注册、绘图和属性联动三个文件，可在组件设计器中继续编辑。'
+              : '导入三份源码组成的 JSON 或 v1/v2 组件后，可在此预览并放置。')
           }}
         </p>
         <div class="row actions" v-if="preview">
-          <button class="scada-secondary" @click="download">导出组件</button>
+          <button class="scada-secondary" @click="exportJSON">导出组件 JSON</button>
+          <button
+            v-if="preview.studio"
+            class="scada-secondary"
+            @click="exportSource(preview.studio, preview.name)"
+          >
+            源码 ZIP
+          </button>
+          <a v-if="sheet" :href="sheet" :download="preview.name + '-复核.png'">复核截图</a>
           <button class="primary" :disabled="busy" @click="add">
             {{ warning ? '确认使用并放置' : '加入我的组件并放置' }}
           </button>
@@ -417,6 +437,9 @@ defineExpose({ open })
 .controls button[aria-pressed='true'] {
   color: var(--accent);
   background: var(--tint);
+}
+.actions a {
+  color: var(--accent);
 }
 .actions {
   margin-top: auto;

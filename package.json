@@ -28,6 +28,7 @@
   },
   "files": [
     "lib",
+    "skills/scada-component",
     "THIRD-PARTY-NOTICES.txt",
     "docs",
     "examples/html",
@@ -54,6 +55,11 @@
       "types": "./lib/types/ai.d.ts",
       "import": "./lib/ai.js"
     },
+    "./preview": {
+      "types": "./lib/types/preview.d.ts",
+      "default": "./lib/preview.js"
+    },
+    "./preview/node": "./skills/scada-component/scripts/render.mjs",
     "./studio": {
       "types": "./lib/types/studio.d.ts",
       "import": "./lib/studio.js"
@@ -69,6 +75,7 @@
     "build:watch": "vite build --mode lib --watch",
     "types": "vue-tsc -p tsconfig.lib.json",
     "typecheck": "vue-tsc --noEmit",
+    "test:preview": "pnpm build:lib && node --test src/tests/preview.browser.mjs",
     "test": "node --test src/tests/*.test.mjs",
     "check": "pnpm typecheck && pnpm test && pnpm build && pnpm build:lib && pnpm build:sdk",
     "prepack": "pnpm build:lib"
@@ -88,6 +95,7 @@
     "codemirror": "^5.65.21",
     "fflate": "0.8.3",
     "mqtt": "5.14.1",
+    "playwright": "1.66.1",
     "prettier": "3.9.6",
     "typescript": "6.0.3",
     "vite": "8.2.1",

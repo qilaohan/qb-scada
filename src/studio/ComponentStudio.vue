@@ -6,13 +6,13 @@ import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watchEffect } fr
 import { Close, Download, Plus, Search, View, EditPen } from '@element-plus/icons-vue'
 import CodeMirror from 'codemirror'
 import './codemirror'
-import { strToU8, zipSync } from 'fflate'
+import { exportSource, download } from './exportSource'
 import { buildItem, newFiles, personalFiles, tabs } from './studio'
 import { profiles } from './componentSpec.js'
 import { draw, aliases, groups, thumbnail } from '../devices/symbols.js'
-import { components, simulate } from '../devices/components.js'
+import { components } from '../devices/components.js'
 import { makeNode, isKind } from '../scene/scene'
-import { createReader, defaultLinks, kindOf } from '../automation/automation'
+import { sampleFrame, phasesAt } from './frame'
 
 const props = defineProps<{
   items: LibraryItem[]
@@ -197,23 +197,6 @@ async function save() {
     editor.setOption('readOnly', false)
   }
 }
-function download(blob: Blob, name: string) {
-  const a = document.createElement('a')
-  a.download = name
-  a.href = URL.createObjectURL(blob)
-  a.click()
-  setTimeout(() => URL.revokeObjectURL(a.href), 3000)
-}
-function exportFiles() {
-  const content = Object.fromEntries(
-    Object.entries(files.value).map(([k, v]) => [k + '.js', strToU8(v)])
-  )
-  const bytes = zipSync(content)
-  download(
-    new Blob([new Uint8Array(bytes)], { type: 'application/zip' }),
-    (model.value?.name || '组件') + '.zip'
-  )
-}
 function png(flat: boolean) {
   const name = (model.value?.name || '组件') + (flat ? '-2D' : '-2.5D') + '.png'
   const canvas = flat ? view2.value : view3.value
@@ -222,36 +205,17 @@ function png(flat: boolean) {
   })
 }
 
+const message = computed(() => {
+  if (!testing.value) return {}
+  try {
+    return { data: JSON.parse(sample.value) }
+  } catch {
+    return { error: '模拟报文不是有效的 JSON' }
+  }
+})
 const preview = computed(() => {
-  const p = model.value
-  if (!p) return
-  const type = p.type!
-  const def = components[type]
-  const links = p.linkages ?? defaultLinks(type)
-  const data = simulate({ type, id: 'demo' }, 0)
-  const properties: Record<string, unknown> = data.properties
-  // 设定两组可重复的示例值，再通过实际映射读取，保持预览与图纸的联动语义一致。
-  for (const [key, field] of Object.entries(def.fields)) {
-    if (!Object.hasOwn(data.properties, key)) continue
-    if (field.type === 'boolean') properties[key] = active.value
-    if (field.type === 'number')
-      properties[key] = Number(
-        (field.min + (field.max - field.min) * (active.value ? 0.78 : 0.18)).toFixed(field.digits)
-      )
-  }
-  if (def.fields.mode?.type === 'string' && def.fields.mode.values.includes('制冷'))
-    data.properties.mode = '制冷'
-  data.online = active.value
-  let msg = data
-  if (testing.value) {
-    try {
-      msg = JSON.parse(sample.value)
-    } catch {
-      return { error: '模拟报文不是有效的 JSON' }
-    }
-  }
-  const { state, stale } = createReader({ linkages: links }, 1000, (s) => s)(msg, 0)
-  return { p, state, stale, links, example: data }
+  if (!model.value || message.value.error) return
+  return sampleFrame(model.value, active.value, message.value.data)
 })
 function test() {
   if (!testing.value && !sample.value)
@@ -262,15 +226,9 @@ watchEffect((cleanup) => {
   const frame = preview.value,
     targets = [view3.value, view2.value]
   if (!frame?.p || !frame.state) return
-  const { p, state, links } = frame
-  const motions = links.filter((r) => r.enabled && state[r.key] && kindOf(r.key) === 'motion')
+  const { p, state, motions } = frame
   const paint = () => {
-    const phases: Record<string, number> = {}
-    for (const r of motions) {
-      const rate = r.key === 'spin' ? Number(state.speed ?? 1) : 1
-      const pos = (((performance.now() / 1000) * rate) / r.period) % 1
-      phases[r.key] = r.reverse ? 1 - pos : pos
-    }
+    const phases = phasesAt(frame, performance.now() / 1000)
     for (const [i, canvas] of targets.entries()) {
       if (!canvas) continue
       const ctx = canvas.getContext('2d')!
@@ -343,7 +301,9 @@ onBeforeUnmount(() => {
           </option>
         </select>
         <button class="primary" :disabled="saving" @click="create"><Plus />新建组件</button>
-        <button class="scada-secondary" @click="exportFiles"><Download />导出源码</button>
+        <button class="scada-secondary" @click="exportSource(files, model?.name)">
+          <Download />导出源码
+        </button>
         <button title="关闭组件设计器" aria-label="关闭组件设计器" @click="close"><Close /></button>
       </div>
     </div>
@@ -373,7 +333,7 @@ onBeforeUnmount(() => {
             @click="choose(item)"
           >
             <canvas
-              :ref="(el) => el && thumbnail(el, item.type, false, item.item?.component)"
+              :ref="(el) => el && thumbnail(el, item.type, false, item.item?.component, item.item?.tint)"
             ></canvas>
             <span
               >{{ item.label }}<small>{{ item.group }}</small></span
@@ -456,7 +416,7 @@ onBeforeUnmount(() => {
             spellcheck="false"
             maxlength="65536"
           ></textarea>
-          <span class="bad" v-if="preview?.error">{{ preview.error }}</span>
+          <span class="bad" v-if="message.error">{{ message.error }}</span>
         </div>
         <div class="previews">
           <figure>
@@ -473,7 +433,7 @@ onBeforeUnmount(() => {
           </figure>
         </div>
         <div class="summary">
-          <span v-if="busy || error || preview?.error">预览保留上次有效画面</span>
+          <span v-if="busy || error || message.error">预览保留上次有效画面</span>
           <span v-else-if="preview?.stale" class="bad"
             >{{ preview.stale }} 个点位未匹配，请检查模拟报文</span
           >

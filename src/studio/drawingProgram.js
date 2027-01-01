@@ -2,12 +2,12 @@ import { parse } from 'acorn'
 import { componentSpec } from './componentSpec.js'
 
 // 只解释绘图语法的 AST。模型没有 JS 运行时、对象引用、DOM、网络或可调用的宿主函数。
-export function compileDrawing(source) {
+export function compileDrawing(source, registration) {
   if (typeof source !== 'string' || source.length > 16000) throw Error('绘图程序过长')
   const ast = parse(source, { ecmaVersion: 2022, locations: true })
   const layers = []
   const vars = new Map()
-  let header,
+  let header = registration && { ...registration, format: 'scada-component/v2' },
     budget = 12000
   function fail(node) {
     throw Error('第 ' + (node?.loc.start.line || 1) + ' 行超出绘图语法或计算上限，请使用 SDK')

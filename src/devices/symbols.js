@@ -1106,14 +1106,18 @@ export const penDefines = [
   { type: 'line', draw: pipe },
   { type: 'orthogonal', draw: pipe }
 ]
-/** @param {object} [component] */
-export function thumbnail(canvas, type, flat = false, component) {
-  const cache = type + flat + JSON.stringify(component)
+/**
+ * @param {{width:number,height:number}} [component]
+ * @param {string} [theme]
+ */
+export function thumbnail(canvas, type, flat = false, component, theme) {
+  const cache = type + flat + JSON.stringify(component) + (theme ?? '')
   if (canvas.dataset.kind === cache) return
   canvas.dataset.kind = cache
   const c = canvas.getContext('2d')
-  const [, nativeWidth, height, unit, sample, tint] = catalog[type]
-  const width = type === 'label' ? 70 : nativeWidth
+  const [, nativeWidth, nativeHeight, unit, sample, tint] = catalog[type]
+  const width = component?.width ?? (type === 'label' ? 70 : nativeWidth)
+  const height = component?.height ?? nativeHeight
   canvas.width = 180
   canvas.height = 132
   const scale = Math.min(168 / width, 120 / height)
@@ -1129,7 +1133,8 @@ export function thumbnail(canvas, type, flat = false, component) {
     height,
     unit,
     sample,
-    tint,
+    tint: theme ?? tint,
+    hideName: !!component,
     fontPx: type === 'label' ? 36 : undefined,
     name: type === 'label' ? 'Aa' : type === 'lamp' ? '运行' : ''
   })

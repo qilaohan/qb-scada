@@ -9,7 +9,7 @@
 - **增加设备**　参考 [空调挂机](src/devices/hvac/wallAc/)，在同类目录中增加 `index.js`、`draw.js` 和 `fields.js`。在 [registry.js](src/devices/registry.js) 注册类型。设备类型是文件协议的一部分，已发布的标识应保留兼容读取。
 - **增加预设**　通过「我的组件」导出预设，检查图层、点位和命名后放入 `src/presets/`。开发时分别检查平面、立体、运行和停止状态。
 - **改变图纸格式**　修改 [scene.ts](src/scene/scene.ts) 的读取与校验，提供历史输入的测试样例。草稿、导入导出、独立 SDK 与 Vue 渲染器共用读取逻辑。
-- **调整 AI 能力**　绘图指令、组件校验器、Worker 与 [绘制规范](skills/scada-component/drawing-v2.md) 需要同步更新。用合成数据测试，禁止把密钥、生产地址或用户图纸提交到仓库。
+- **调整 AI 能力**　绘图指令、组件校验器、Worker 与 [绘制规范](skills/scada-component/scripts.md) 需要同步更新。用合成数据测试，禁止把密钥、生产地址或用户图纸提交到仓库。
 
 ## 提交前验证
 

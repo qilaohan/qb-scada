@@ -1,3 +1,5 @@
+import type { StudioFiles } from './studio/files'
+export type { StudioFiles } from './studio/files'
 export type DesignModel = { id: number; name: string; model: string; vision: boolean }
 export interface DesignRequest {
   modelId: number
@@ -12,6 +14,8 @@ export interface DesignRequest {
   review: boolean
 }
 export type DesignResult = {
+  files?: StudioFiles
+  /** @deprecated 兼容只返回 g.component 绘图语句的旧服务。 */
   program?: string
   passed?: boolean
   feedback?: string

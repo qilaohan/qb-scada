@@ -73,6 +73,7 @@ export default defineConfig(({ mode }) => {
                 renderer: 'src/renderer.ts',
                 runtime: 'src/runtime/sdk.ts',
                 studio: 'src/studio.ts',
+                preview: 'src/preview.ts',
                 ai: 'src/ai.ts'
               },
               formats: ['es'],

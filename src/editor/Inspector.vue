@@ -239,7 +239,7 @@ function change(key: string, event: Event) {
       <div class="identity"
         ><canvas
           v-if="!line"
-          :ref="(el) => el && thumbnail(el, pen.type, pen.flat, pen.component)"
+          :ref="(el) => el && thumbnail(el, pen.type, pen.flat, pen.component, pen.tint)"
         ></canvas
         ><div
           ><b>{{ pen.name || '未命名' }}</b
