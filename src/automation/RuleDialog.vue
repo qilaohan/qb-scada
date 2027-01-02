@@ -319,10 +319,51 @@ onBeforeUnmount(clear)
             ['switchTile', 'toggleIcon', 'pushButton'].includes(type) ? '开关切换' : '水阀开度'
           }}，退出后复原，不发送设备指令。</p
         >
-        <label v-else-if="event.action !== 'detail'"
-          >{{ event.action === 'host' ? '业务标识' : '提示文字'
-          }}<input maxlength="128" v-model.trim="event.message"
-        /></label>
+        <BindingField
+          v-else-if="event.action === 'host'"
+          label="业务标识"
+          help-title="如何监听业务事件"
+        >
+          <template #default="{ id }">
+            <input
+              :id="id"
+              maxlength="128"
+              v-model.trim="event.message"
+              placeholder="例如 pump.history"
+            />
+          </template>
+          <template #help>
+            <p>
+              填写与业务系统约定的动作标识，无需加引号。例如填写
+              <code>{{ event.message || 'pump.history' }}</code>，保存图纸后，{{ eventNames[event.when] }}时
+              SDK 会通过 <code>event.key</code> 返回这个字符串。
+            </p>
+            <p><strong>JavaScript SDK</strong>　将图纸 <code>drawing</code> 渲染到容器 <code>root</code> 时注册回调。</p>
+            <pre>
+import { render } from 'qb-scada/runtime'
+
+function handleAction(event) {
+  if (event.key !== {{ JSON.stringify(event.message || 'pump.history') }}) return
+  console.log(event.deviceId, event.id, event.value, event.unit)
+}
+
+const view = await render(root, drawing, { onAction: handleAction })</pre>
+            <p>
+              <strong>Vue</strong>　也可在 <code>ScadaRenderer</code> 或预览模式的
+              <code>ScadaDesigner</code> 上绑定 <code>@action="handleAction"</code>。两种方式任选其一。
+            </p>
+            <p>
+              <strong>回调数据</strong>　<code>event.when</code> 表示触发方式，本例为
+              <code>{{ event.when }}</code>。用 <code>deviceId</code> 区分设备（可能为空），
+              用 <code>id</code> 区分图元。<code>value</code> 是当前读数（可能为 <code>null</code>），
+              <code>unit</code> 是单位。
+            </p>
+            <p v-if="bound">用 <code>event.attributeValue</code> 读取触发事件的属性值。</p>
+          </template>
+        </BindingField>
+        <label v-else-if="event.action === 'message'">
+          提示文字<input maxlength="128" v-model.trim="event.message" />
+        </label>
       </template>
       <template v-if="draft">
         <label v-if="modes.length > 1"
