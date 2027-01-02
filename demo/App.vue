@@ -38,13 +38,18 @@ const results = computed(() =>
 )
 const activeId = ref('')
 const current = shallowRef<Scene>()
+// 首页只显示封面，打开模板时再创建图纸，避免多个模拟数据源和动画同时运行。
 const templates = [
-  example,
-  hydronicExample,
-  ventilationExample,
-  waterExample,
-  ...factoryTemplates.map((item) => item.make)
-].map((make) => make())
+  { name: '中央空调冷站', make: example },
+  { name: '给排水与换热系统', make: hydronicExample },
+  { name: '新风机系统', make: ventilationExample },
+  { name: '循环供水系统', make: waterExample },
+  ...factoryTemplates
+].map(({ name, make }) => ({
+  name,
+  make,
+  cover: new URL(`./covers/${name}.webp`, import.meta.url).href
+}))
 const error = ref('')
 const busy = ref(false)
 const flat = ref(false)
@@ -269,12 +274,13 @@ function openSettings() {
       <h2>从模板开始</h2>
       <div class="templates">
         <article v-for="item in templates" :key="item.name">
-          <button class="cover" :aria-label="'预览' + item.name" @click="show(item)">
-            <ScadaRenderer :drawing="item" /><span><VideoPlay />预览</span>
+          <button class="cover" :aria-label="'预览' + item.name" @click="show(item.make())">
+            <img :src="item.cover" alt="" decoding="async" draggable="false" />
+            <span><VideoPlay />预览</span>
           </button>
           <div class="caption">
             <strong>{{ item.name }}</strong
-            ><button :disabled="busy" @click="task(() => create(item))">使用模板</button>
+            ><button :disabled="busy" @click="task(() => create(item.make()))">使用模板</button>
           </div>
         </article>
       </div>
